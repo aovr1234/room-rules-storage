@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Room Rules Storage</name>
+  <author>Anonymous</author>
+  <packageId>roomrules.storage</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>Ludeon.RimWorld</li>
+  </loadAfter>
+  <description>A newly placed shelf or other storage building starts with the allowed items and priority of the stockpile it is placed on, or the nearest stockpile in the same room. In a room with no stockpile zone left, it copies the nearest storage building in that room.</description>
+</ModMetaData>
