@@ -1,6 +1,6 @@
 # Room Rules Storage
 
-**[Download Room Rules Storage (ZIP)](https://github.com/aovr1234/room-rules-storage/releases/latest/download/RoomRulesStorage-1.0.0.zip)** for RimWorld 1.7. Unzip it into the `Mods` folder; you also need Harmony (see Install).
+**[Download Room Rules Storage (ZIP)](https://github.com/aovr1234/room-rules-storage/releases/latest/download/RoomRulesStorage-1.1.0.zip)** for RimWorld 1.7. Unzip it into the `Mods` folder; you also need Harmony (see Install).
 
 A RimWorld 1.7 mod: new shelves and other storage take the allowed items and priority of the room's stockpile.
 
@@ -13,7 +13,7 @@ A RimWorld 1.7 mod: new shelves and other storage take the allowed items and pri
 - In storage rooms (storerooms, or rooms with a stockpile zone), storage with identical rules is linked, so editing one changes all.
 - Optional setting: one priority step above the stockpile, so items move onto the new storage.
 
-Tested in game with the standard shelf. The priority setting has not been tested.
+Copying and linking were tested in game with the standard shelf. The priority setting has not been tested.
 
 ## Install
 
