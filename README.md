@@ -1,5 +1,7 @@
 # Room Rules Storage
 
+**[Download Room Rules Storage (ZIP)](https://github.com/aovr1234/room-rules-storage/releases/latest/download/RoomRulesStorage-1.0.0.zip)** for RimWorld 1.7. Unzip it into the `Mods` folder; you also need Harmony (see Install).
+
 A RimWorld 1.7 mod: new shelves and other storage take the allowed items and priority of the room's stockpile.
 
 ## What it does
