@@ -43,16 +43,33 @@ namespace RoomRulesStorage
     [HarmonyPatch(typeof(Blueprint), nameof(Blueprint.SpawnSetup))]
     internal static class PlacementPatch
     {
-        private static void Prefix(Blueprint __instance, Map map, bool respawningAfterLoad)
+        private static void Prefix(Blueprint __instance, Map map, bool respawningAfterLoad, out bool __state)
         {
+            // __state: placed in a storage room. Read now, before the zone cells under it are removed.
+            __state = false;
             if (respawningAfterLoad || !(__instance is Blueprint_Storage blueprint) || blueprint.settings == null || blueprint.Faction != Faction.OfPlayer) return;
             try
             {
+                __state = StorageLinks.InStorageRoom(blueprint, map);
                 RoomRules.Apply(blueprint, blueprint.settings, map);
             }
             catch (Exception e)
             {
                 Log.Error("[RoomRulesStorage] Could not copy room rules: " + e);
+            }
+        }
+
+        // Linking needs the blueprint on the map, so it happens after the spawn.
+        private static void Postfix(Blueprint __instance, Map map, bool respawningAfterLoad, bool __state)
+        {
+            if (respawningAfterLoad || !(__instance is Blueprint_Storage blueprint) || blueprint.Faction != Faction.OfPlayer) return;
+            try
+            {
+                StorageLinks.Link(blueprint, map, __state);
+            }
+            catch (Exception e)
+            {
+                Log.Error("[RoomRulesStorage] Could not link storage: " + e);
             }
         }
     }
@@ -75,10 +92,81 @@ namespace RoomRulesStorage
                     if (!RoomRules.Apply(__instance, __instance.GetStoreSettings(), __instance.Map))
                     {
                         Messages.Message("No stockpile or other storage here to copy rules from.", __instance, MessageTypeDefOf.RejectInput, false);
+                        return;
                     }
+                    StorageLinks.Link(__instance, __instance.Map, StorageLinks.InStorageRoom(__instance, __instance.Map));
                 }
             };
             yield return button;
+        }
+    }
+
+    // Joins storage with identical rules in a storage room into one of the game's linked groups.
+    internal static class StorageLinks
+    {
+        public static bool InStorageRoom(Thing storage, Map map)
+        {
+            Room room = storage.Position.GetRoom(map);
+            if (room == null || room.PsychologicallyOutdoors) return false;
+            if (room.Role?.Worker is RoomRoleWorker_StoreRoom) return true;
+            foreach (IntVec3 cell in room.Cells)
+            {
+                if (map.zoneManager.ZoneAt(cell) is Zone_Stockpile) return true;
+            }
+            return false;
+        }
+
+        public static void Link(Thing storage, Map map, bool storageRoom)
+        {
+            var member = (IStorageGroupMember)storage;
+            Room room = storage.Position.GetRoom(map);
+            if (member.Group != null || member.StorageGroupTag == null || room == null || room.PsychologicallyOutdoors) return;
+
+            IStorageGroupMember best = null;
+            int bestScore = int.MaxValue;
+            foreach (IntVec3 cell in room.Cells)
+            {
+                foreach (Thing thing in cell.GetThingList(map))
+                {
+                    if (thing == storage || thing.Faction != Faction.OfPlayer || !(thing is IStorageGroupMember other)) continue;
+                    if (other.StorageGroupTag != member.StorageGroupTag || !Same(other.StoreSettings, member.StoreSettings)) continue;
+                    // A room whose zone is gone but already holds a linked group still counts.
+                    if (!storageRoom && other.Group == null) continue;
+                    // Existing groups first, then the nearest.
+                    int score = (cell - storage.Position).LengthHorizontalSquared + (other.Group == null ? 1000000 : 0);
+                    if (score < bestScore)
+                    {
+                        best = other;
+                        bestScore = score;
+                    }
+                }
+            }
+            if (best == null) return;
+
+            StorageGroup group = best.Group;
+            if (group == null)
+            {
+                group = map.storageGroups.NewGroup();
+                group.InitFrom(best);
+                best.SetStorageGroup(group);
+            }
+            member.SetStorageGroup(group);
+        }
+
+        private static bool Same(StorageSettings a, StorageSettings b)
+        {
+            ThingFilter x = a.filter, y = b.filter;
+            if (a.Priority != b.Priority || x.AllowedDefCount != y.AllowedDefCount) return false;
+            if (x.AllowedHitPointsPercents != y.AllowedHitPointsPercents || x.AllowedQualityLevels != y.AllowedQualityLevels) return false;
+            foreach (ThingDef def in x.AllowedThingDefs)
+            {
+                if (!y.Allows(def)) return false;
+            }
+            foreach (SpecialThingFilterDef special in DefDatabase<SpecialThingFilterDef>.AllDefsListForReading)
+            {
+                if (x.Allows(special) != y.Allows(special)) return false;
+            }
+            return true;
         }
     }
 

@@ -10,6 +10,7 @@ A RimWorld 1.7 mod: new shelves and other storage take the allowed items and pri
 - If the room has no stockpile zone left, it copies the nearest storage building in that room.
 - Outdoors, only a stockpile directly under the building counts.
 - **Apply room rules** button on storage you have already built. Linked storage changes together.
+- In storage rooms (storerooms, or rooms with a stockpile zone), storage with identical rules is linked, so editing one changes all.
 - Optional setting: one priority step above the stockpile, so items move onto the new storage.
 
 Tested in game with the standard shelf. The priority setting has not been tested.
